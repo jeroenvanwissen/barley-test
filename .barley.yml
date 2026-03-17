@@ -1,0 +1,40 @@
+version: 1
+
+jobs:
+  install:
+    executor: docker
+    image: node:20-alpine
+    steps:
+      - run: npm ci
+    cache:
+      paths:
+        - node_modules
+
+  lint:
+    executor: docker
+    image: node:20-alpine
+    needs:
+      - install
+    steps:
+      - run: npm run lint
+
+  test:
+    executor: docker
+    image: node:20-alpine
+    needs:
+      - install
+    steps:
+      - run: npm test
+
+  build:
+    executor: docker
+    image: node:20-alpine
+    needs:
+      - install
+      - lint
+      - test
+    steps:
+      - run: npm run build
+    artifacts:
+      paths:
+        - dist
